@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
+### Security
+- Upgraded pdf.js (pdfjs-dist) from 5.7.284 to 6.5.438 to fix [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j) / CVE-2026-16633 (high: arbitrary JavaScript execution when opening a malicious PDF; affects pdfjs-dist 5.6.83 up to, but not including, 6.2.108). Reorder pages and Redact PDF open untrusted PDFs with pdf.js. Fileward's strict Content-Security-Policy (no inline scripts, no eval) already limited the impact; the upgrade removes the vulnerable code.
+- pdf.js 6's optional extra renderer worker is kept off, so pages still render on the main thread and the only pdf.js worker is the CSP-guarded blob: worker. The build now fails if that renderer worker is ever bundled.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
@@ -35,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests (Vitest) for page ranges, limits, image geometry, settings, feedback URLs, site layout on every page, PDF operations, real redaction (text extraction and full-file scan of redacted output), metadata stripping and HEIC decoding; post-build checks in `scripts/check-dist.mjs`.
 - GitHub Pages deployment via GitHub Actions.
 
-[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/private-file-toolkit/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/private-file-toolkit/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/private-file-toolkit/releases/tag/v1.0.0

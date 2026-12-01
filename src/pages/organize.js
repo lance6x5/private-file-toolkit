@@ -2,7 +2,7 @@ import '../common/boot.js';
 import { $, h, dropzone, progress, toast, readBytes, acceptPdf, moveItem, sortable } from '../common/ui.js';
 import { renderResults } from '../common/results.js';
 import { pdfWorker, warmPdfWorker } from './pdf-worker.js';
-import { loadPdfjs, openPdf, renderToCanvas } from '../common/pdfjs.js';
+import { loadPdfjs, openPdf, closePdf, renderToCanvas } from '../common/pdfjs.js';
 import { formatBytes, splitExt, safeName } from '../lib/format.js';
 
 warmPdfWorker();
@@ -133,7 +133,7 @@ function reset() {
 async function close() {
   observer?.disconnect();
   thumbs.clear();
-  await doc?.destroy();
+  await closePdf(doc);
   doc = null;
   file = null;
   bytes = null;

@@ -13,7 +13,7 @@ import '../common/boot.js';
 import { $, h, dropzone, progress, toast, readBytes, acceptPdf, limits } from '../common/ui.js';
 import { renderResults } from '../common/results.js';
 import { pdfWorker, warmPdfWorker } from './pdf-worker.js';
-import { loadPdfjs, openPdf, renderToCanvas, extractAllText } from '../common/pdfjs.js';
+import { loadPdfjs, openPdf, closePdf, renderToCanvas, extractAllText } from '../common/pdfjs.js';
 import { canvasToBlob } from '../lib/encode-image.js';
 import { boxFromPoints, isUsableBox, matchBoxes, termsStillPresent } from '../lib/redact-geom.js';
 import { rasterizePage } from '../lib/rasterize.js';
@@ -267,7 +267,7 @@ findForm.addEventListener('submit', async (e) => {
 /* ---------------- open / close ---------------- */
 async function close() {
   observer?.disconnect();
-  await doc?.destroy();
+  await closePdf(doc);
   doc = null;
   bytes = null;
   file = null;
@@ -343,7 +343,7 @@ async function verify(outBytes, flattened, checkTerms) {
     const still = termsStillPresent(texts, checkTerms);
     return { ok: !textLeft.length && !still.length && out.numPages === doc.numPages, textLeft, still, pages: out.numPages };
   } finally {
-    await out.destroy();
+    await closePdf(out);
   }
 }
 

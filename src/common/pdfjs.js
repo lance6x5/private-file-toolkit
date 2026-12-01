@@ -32,7 +32,11 @@ export async function openPdf(bytes) {
     cMapUrl: `${BASE}pdfjs/cmaps/`,
     cMapPacked: true,
     standardFontDataUrl: `${BASE}pdfjs/standard_fonts/`,
-    wasmUrl: `${BASE}pdfjs/wasm/`
+    wasmUrl: `${BASE}pdfjs/wasm/`,
+    // pdf.js 6 can render in an extra worker of its own (pdf.renderer.mjs).
+    // Keep rendering on the main thread so the only pdf.js worker is our
+    // guarded blob: one above.
+    disableWorkerRendering: true
   });
   try {
     return await task.promise;
@@ -42,6 +46,14 @@ export async function openPdf(bytes) {
     }
     throw new Error('This PDF could not be read. It may be damaged or not a PDF.');
   }
+}
+
+/**
+ * Close a document opened with openPdf(). pdf.js 6 removed
+ * PDFDocumentProxy.destroy(); destroying its loading task frees it instead.
+ */
+export async function closePdf(doc) {
+  await doc?.loadingTask.destroy();
 }
 
 /**

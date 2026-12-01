@@ -27,7 +27,7 @@ async function pageTexts(bytes) {
     const tc = await (await doc.getPage(i)).getTextContent();
     out.push(tc.items.map((it) => it.str ?? '').join(' '));
   }
-  await doc.destroy();
+  await doc.loadingTask.destroy(); // pdf.js 6: PDFDocumentProxy has no destroy()
   return out;
 }
 
@@ -163,7 +163,7 @@ describe('redaction end to end (pdf.js render -> burn boxes -> rebuild -> extrac
       },
       encode: async (canvas) => ({ bytes: new Uint8Array(canvas.toBuffer('image/png')), mime: 'image/png' })
     });
-    await src.destroy();
+    await src.loadingTask.destroy();
     expect(centre.slice(0, 3)).toEqual([0, 0, 0]);
     expect(img.width).toBeCloseTo(612, 0);
     expect(img.height).toBeCloseTo(792, 0);

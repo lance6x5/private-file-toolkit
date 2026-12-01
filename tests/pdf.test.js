@@ -18,7 +18,7 @@ export async function pageTexts(bytes) {
     const tc = await (await doc.getPage(i)).getTextContent();
     out.push(tc.items.map((it) => it.str ?? '').join(' '));
   }
-  await doc.destroy();
+  await doc.loadingTask.destroy(); // pdf.js 6: PDFDocumentProxy has no destroy()
   return out;
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "private-file-toolkit",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Fileward: everyday PDF and image tools that run 100% in your browser. Your files are never uploaded.",
   "author": "Silverlight DevTech",
@@ -18,10 +18,10 @@
     "jszip": "^3.10.1",
     "libheif-js": "^1.18.0",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^5.0.0"
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "^0.1.65",
+    "@napi-rs/canvas": "^1.0.13",
     "vite": "^7.1.0",
     "vite-plugin-pwa": "^1.0.3",
     "vitest": "^5.1.2"

@@ -55,6 +55,8 @@ for (const f of ['sitemap.xml', 'robots.txt', 'sw.js', 'manifest.webmanifest', '
 // No CDN loading anywhere in the bundles.
 const assets = join(dist, 'assets');
 for (const f of readdirSync(assets)) {
+  // pdf.js 6's optional renderer worker must not ship (it would start outside our guarded blob: workers).
+  if (/pdf\.renderer/.test(f)) fail(`assets/${f}: pdf.js renderer worker is bundled (rendering stays on the main thread)`);
   if (!/\.(m?js)$/.test(f)) continue;
   const js = readFileSync(join(assets, f), 'utf8');
   for (const cdn of ['unpkg.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'esm.sh', 'cdn.skypack.dev']) {
