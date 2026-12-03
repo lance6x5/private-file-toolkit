@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-02
+
+### Security
+- Fixed [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) in minimatch (vulnerable >=7.0.0 <11.0.1), which reached the build through vite-plugin-pwa > workbox-build > glob. An npm `overrides` entry moves workbox-build's glob to ^14.0.7 (glob 14.0.7, which uses minimatch 11.0.10). This also fixes [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) (glob 9.0.0 to 13.0.6). `npm audit` reports 0 vulnerabilities. Build tooling only; nothing in the shipped app changed.
+- Raised the dev tooling floor to vite ^7.3.8 and vite-plugin-pwa ^1.3.0, and refreshed `package-lock.json`.
+
 ## [1.1.1] - 2026-11-30
 
 ### Security
@@ -41,7 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests (Vitest) for page ranges, limits, image geometry, settings, feedback URLs, site layout on every page, PDF operations, real redaction (text extraction and full-file scan of redacted output), metadata stripping and HEIC decoding; post-build checks in `scripts/check-dist.mjs`.
 - GitHub Pages deployment via GitHub Actions.
 
-[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/private-file-toolkit/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/private-file-toolkit/compare/v1.0.0...v1.0.1
