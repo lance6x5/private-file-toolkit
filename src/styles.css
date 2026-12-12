@@ -1929,7 +1929,7 @@ a:focus-visible .art .mv-away {
 
 /* Once files are in, the drop zone steps back to a slim bar so the work comes first. */
 .dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden]))) .dz-label {
-  padding: 16px 24px 18px;
+  padding: 16px 88px 18px 24px;
 }
 .dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden]))) :is(.dz-icon, .dz-sub, .dz-limits) {
   display: none;
