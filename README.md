@@ -29,6 +29,8 @@ Each tool is its own static page (good for search), built as a Vite multi-page a
 
 Plus a **How do I know?** page ([`/how-do-i-know/`](https://lance6x5.github.io/private-file-toolkit/how-do-i-know/)) that explains client-side processing, shows a live count of requests to other websites (expected: 0), prints the page's Content-Security-Policy, and holds Export / Import / Reset for the app's settings.
 
+Compress image can also **fit images under a size** (100 KB to 2 MB) for upload forms with a cap, and the home page lists your **recently used tools** (tool names only, kept in this browser).
+
 Shared on every tool: big drag-and-drop zone plus file picker, multiple files, paste from clipboard for images, progress bars, Web Workers for the heavy lifting, device-memory-based file size limits with friendly messages, per-file downloads or a ZIP for batches, a header linking every tool, a privacy badge, a help section with FAQ, and related tools.
 
 ## Privacy: how the guarantee is enforced
@@ -67,8 +69,8 @@ Regenerate fixtures with `npm run fixtures` (plain Node, no dependencies) and th
 
 ## Tests
 
-- `tests/pure.test.js`: page ranges, naming, device limits, image geometry, settings import/export, redaction geometry, feedback URLs.
-- `tests/site.test.js`: every page gets the badge, Feedback menu, version, studio credit, unique title/description/H1, canonical, OG/Twitter tags and FAQ JSON-LD; sitemap and CSP rules.
+- `tests/pure.test.js`: page ranges, naming, device limits, image geometry, settings import/export, recent tools, fit-under-a-size search, redaction geometry, feedback URLs.
+- `tests/site.test.js`: every page gets the badge, Feedback menu, version, studio credit, unique title/description/H1, canonical, OG/Twitter tags, FAQ JSON-LD, the tool's composition and expandable FAQ; sitemap and CSP rules.
 - `tests/pdf.test.js`: merge, split, extract, reorder/rotate/delete, ZIP.
 - `tests/redaction.test.js`: real redaction (see above).
 - `tests/metadata.test.js`: reads the fake GPS/camera data in `test-fixtures/gps-photo.jpg`, strips JPEG/PNG/WebP losslessly (image data byte-identical), keeps only Orientation, drops data after end-of-image, and re-reads the output to confirm nothing is left.
@@ -90,10 +92,12 @@ Test fixtures (`test-fixtures/`): `sample.pdf` (3 pages, page 2 holds fake secre
 index.html, 404.html, <tool>/index.html   One real page per tool (markers expanded at build time)
 src/site/pages.js     Titles, descriptions, H1s, help text, FAQ, related tools
 src/site/render.js    Shared head/header/badge/help/footer, sitemap, robots
+src/site/art.js       One geometric composition per tool (inline SVG, colours from CSS)
+src/fonts/            Instrument Sans and Instrument Serif (WOFF2, see THIRD-PARTY-NOTICES.md)
 src/site/csp.js       Production Content-Security-Policy
 src/common/           Boot (version, feedback, network monitor), UI helpers, workers, pdf.js loader
 src/lib/              Processing: pdf-ops, rasterize, redact-geom, strip-metadata, exif-read,
-                      encode-image, heic-decode, zip, limits, page-range, format, prefs
+                      encode-image, heic-decode, zip, limits, page-range, format, prefs, fit-size
 src/workers/          pdf-ops, image and heic workers (+ tiny RPC)
 src/pages/            One script per page
 scripts/              check-dist (post-build), make-fixtures, make-images.ps1
@@ -116,7 +120,7 @@ The current version is shown in the footer of every page. See [CHANGELOG.md](CHA
 
 ## Privacy & analytics
 
-Fileward has **no analytics** and **no visit counter**. It sets no cookies and has no accounts. The only thing it stores is your last-used settings (in `localStorage`) and an offline copy of the app (browser cache); both can be deleted with **Reset all data** on the How do I know? page. Your files are never stored or sent anywhere.
+Fileward has **no analytics** and **no visit counter**. It sets no cookies and has no accounts. The only things it stores are your last-used settings and the names of the tools you opened recently (in `localStorage`) and an offline copy of the app (browser cache); both can be deleted with **Reset all data** on the How do I know? page. Your files are never stored or sent anywhere.
 
 ## License
 
@@ -126,7 +130,7 @@ Fileward is **source-available**, not open source in the OSI sense. It is licens
 - **Commercial use needs a separate license:** this includes selling it, hosting it as a paid service, or using it inside a business product. Commercial licenses are available from Silverlight DevTech; to ask, open a [GitHub issue on this repo](https://github.com/lance6x5/private-file-toolkit/issues).
 - **Redistribution:** anyone who shares a copy must keep [LICENSE.md](LICENSE.md) and its `Required Notice:` line.
 
-Third-party dependencies keep their own licenses (pdf-lib MIT, pdf.js Apache-2.0, JSZip MIT/GPLv3 dual, exifr MIT, libheif-js LGPL-3.0).
+Third-party dependencies keep their own licenses (pdf-lib MIT, pdf.js Apache-2.0, JSZip MIT/GPLv3 dual, exifr MIT, libheif-js LGPL-3.0). The bundled fonts are under the SIL Open Font License 1.1; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Trademarks
 

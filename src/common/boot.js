@@ -6,12 +6,17 @@ import '../styles.css';
 import { buildIssueUrl } from './feedback.js';
 
 import { initInstallButton } from './install.js';
+import { noteRecent } from '../lib/prefs.js';
+import { TOOLS } from '../site/pages.js';
 
 // Offer an "Install app" button when the browser allows it and the app isn't installed yet.
-initInstallButton({ appName: 'Fileward', selector: '.site-header' });
+initInstallButton({ appName: 'Fileward', selector: '.header-bar' });
 
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
 export const PAGE_ID = document.body.dataset.page || 'home';
+
+// Remember which tool was opened (its name only) for the home page's recent list.
+if (TOOLS.some((t) => t.slug === PAGE_ID)) noteRecent(PAGE_ID);
 
 const versionEl = document.getElementById('app-version');
 if (versionEl && APP_VERSION) versionEl.textContent = `v${APP_VERSION}`;

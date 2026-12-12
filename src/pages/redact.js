@@ -19,6 +19,7 @@ import { boxFromPoints, isUsableBox, matchBoxes, termsStillPresent } from '../li
 import { rasterizePage } from '../lib/rasterize.js';
 import { formatBytes, splitExt, safeName } from '../lib/format.js';
 import { loadPrefs, savePrefs } from '../lib/prefs.js';
+import { icon } from '../common/icons.js';
 
 warmPdfWorker();
 loadPdfjs().catch(() => {}); // cache pdf.js now so the tool works offline later
@@ -108,7 +109,7 @@ function renderBoxes(i) {
               syncCount();
             }
           },
-          '×'
+          icon('close')
         )
       )
     )
@@ -225,7 +226,7 @@ function renderTerms() {
         'li',
         { class: 'chip' },
         h('span', {}, t),
-        h('button', { type: 'button', class: 'chip-remove', 'aria-label': `Stop checking for “${t}”`, onclick: () => { terms.delete(t); renderTerms(); } }, '×')
+        h('button', { type: 'button', class: 'chip-remove', 'aria-label': `Stop checking for “${t}”`, onclick: () => { terms.delete(t); renderTerms(); } }, icon('close'))
       )
     )
   );

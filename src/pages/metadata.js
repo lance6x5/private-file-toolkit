@@ -5,6 +5,7 @@ import { imageWorker } from './image-encoder.js';
 import { readMetadata, summarize, formatCoord } from '../lib/exif-read.js';
 import { formatBytes, renameExt, splitExt } from '../lib/format.js';
 import { sniffFormat } from '../lib/strip-metadata.js';
+import { icon } from '../common/icons.js';
 
 imageWorker.ensure();
 import('exifr').catch(() => {}); // cache the EXIF reader now for offline use
@@ -33,7 +34,7 @@ function card(p, i) {
       { class: 'photo-head' },
       p.url ? h('img', { class: 'photo-thumb', src: p.url, alt: '' }) : h('div', { class: 'photo-thumb placeholder', 'aria-hidden': 'true' }, (p.format || '?').toUpperCase()),
       h('div', {}, h('h3', { class: 'file-name' }, p.file.name), h('p', { class: 'muted' }, `${formatBytes(p.file.size)}${p.format ? ` · ${p.format.toUpperCase()}` : ''}`)),
-      h('button', { type: 'button', class: 'btn btn-icon btn-ghost', 'aria-label': `Remove ${p.file.name}`, disabled: busy, onclick: () => remove(i) }, '×')
+      h('button', { type: 'button', class: 'btn btn-icon btn-ghost', 'aria-label': `Remove ${p.file.name}`, disabled: busy, onclick: () => remove(i) }, icon('close'))
     ),
     gps
       ? h(

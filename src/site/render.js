@@ -13,6 +13,7 @@ import {
   toolBySlug, pagePath, pageUrl
 } from './pages.js';
 import { buildIssueUrl } from '../common/feedback.js';
+import { art } from './art.js';
 
 export const MARKERS = ['head', 'header', 'intro', 'help', 'footer'];
 
@@ -44,9 +45,17 @@ export function pageInfo(id) {
 const B = SITE.base;
 
 const SHIELD_ICON =
-  '<svg class="badge-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' +
-  '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="currentColor"/>' +
-  '<path d="m8.5 12.2 2.4 2.4 4.8-5" fill="none" stroke="var(--badge-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '<svg class="badge-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' +
+  '<path d="M12 2.8 4.5 5.6v5.6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.6L12 2.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+  '<path d="m8.7 12.1 2.3 2.3 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
+
+const ARROW_ICON =
+  '<svg class="tc-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">' +
+  '<path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>';
+
+const FEEDBACK_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' +
+  '<path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 function headTags(page, version) {
   const ogSlug = page.kind === 'home' ? 'home' : page.kind === '404' ? 'home' : page.slug;
@@ -113,18 +122,19 @@ function headTags(page, version) {
 
 function header(page, version) {
   const current = page.kind === 'tool' ? page.slug : page.kind === 'privacy' ? PRIVACY.slug : '';
-  const link = (slug, label) =>
-    `<li><a href="${pagePath(slug)}"${slug === current ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
+  const link = (slug, label, cls = '') =>
+    `<li${cls ? ` class="${cls}"` : ''}><a href="${pagePath(slug)}"${slug === current ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
+  const firstImage = TOOLS.find((t) => t.group === 'Image')?.slug;
   const info = { version };
   return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-bar">
         <a class="brand" href="${B}"${page.kind === 'home' ? ' aria-current="page"' : ''}>
-          <img src="${B}logo.svg" alt="Fileward" width="168" height="40" />
-          <span class="visually-hidden"> home</span>
+          <img src="${B}logo-mark.svg" alt="" width="36" height="36" />
+          <span class="brand-name">Fileward</span><span class="visually-hidden"> home</span>
         </a>
         <details class="feedback" id="feedback">
-          <summary class="btn btn-ghost btn-small">Feedback</summary>
+          <summary class="btn btn-quiet btn-small">${FEEDBACK_ICON}<span>Feedback</span></summary>
           <div class="feedback-panel" role="group" aria-label="Send feedback">
             <a id="fb-bug" class="btn btn-small" href="${esc(buildIssueUrl('bug', info))}" target="_blank" rel="noopener">Report a bug</a>
             <a id="fb-feature" class="btn btn-small" href="${esc(buildIssueUrl('feature', info))}" target="_blank" rel="noopener">Request a feature</a>
@@ -134,8 +144,8 @@ function header(page, version) {
       </div>
       <nav class="tool-nav" aria-label="All tools">
         <ul>
-          ${TOOLS.map((t) => link(t.slug, t.nav)).join('\n          ')}
-          ${link(PRIVACY.slug, PRIVACY.nav)}
+          ${TOOLS.map((t) => link(t.slug, t.nav, t.slug === firstImage ? 'group-start' : '')).join('\n          ')}
+          ${link(PRIVACY.slug, PRIVACY.nav, 'nav-privacy')}
         </ul>
       </nav>
     </header>`;
@@ -147,22 +157,26 @@ export function badge() {
 }
 
 function intro(page) {
-  const lead = page.lead ? `\n        <p class="lead">${esc(page.lead)}</p>` : '';
+  const lead = page.lead ? `\n          <p class="lead">${esc(page.lead)}</p>` : '';
   const showBadge = page.kind === 'tool' || page.kind === 'home';
-  return `<div class="intro">
-        <h1>${esc(page.h1)}</h1>${lead}${showBadge ? `\n        ${badge()}` : ''}
+  const id = page.kind === 'home' ? 'home' : page.kind === '404' ? '404' : page.slug;
+  return `<div class="intro intro-${page.kind}">
+        <div class="intro-text">
+          <h1>${esc(page.h1)}</h1>${lead}${showBadge ? `\n          ${badge()}` : ''}
+        </div>
+        <div class="intro-art">${art(id)}</div>
       </div>`;
 }
 
 /** Card list of tools, used for "Related tools", the home grid and the 404 page. */
-export function toolCards(slugs, headingLevel = 3) {
+export function toolCards(slugs, headingLevel = 3, variant = 'compact') {
   const h = `h${headingLevel}`;
-  return `<ul class="card-grid">
+  return `<ul class="card-grid card-grid-${variant}">
           ${slugs
             .map((s) => toolBySlug(s))
             .map(
               (t) =>
-                `<li class="tool-card" data-group="${esc(t.group)}"><a href="${pagePath(t.slug)}"><${h}>${esc(t.nav)}</${h}><span>${esc(t.card)}</span></a></li>`
+                `<li class="tool-card" data-group="${esc(t.group)}" data-slug="${esc(t.slug)}"><a href="${pagePath(t.slug)}"><span class="tc-art">${art(t.slug)}</span><span class="tc-body"><${h}>${esc(t.nav)}</${h}><span class="tc-desc">${esc(t.card)}</span></span>${ARROW_ICON}</a></li>`
             )
             .join('\n          ')}
         </ul>`;
@@ -171,11 +185,15 @@ export function toolCards(slugs, headingLevel = 3) {
 function help(page) {
   if (page.kind === 'tool') {
     return `<section class="help" aria-labelledby="help-heading">
-        <h2 id="help-heading">How to use ${esc(page.nav)}</h2>
-        ${page.help.map((p) => `<p>${esc(p)}</p>`).join('\n        ')}
-        <h2 id="faq-heading">Frequently asked questions</h2>
-        <div class="faq">
-          ${page.faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n          <p>${esc(a)}</p>`).join('\n          ')}
+        <div class="help-how">
+          <h2 id="help-heading">How to use ${esc(page.nav)}</h2>
+          ${page.help.map((p) => `<p>${esc(p)}</p>`).join('\n          ')}
+        </div>
+        <div class="help-faq">
+          <h2 id="faq-heading">Frequently asked questions</h2>
+          <div class="faq">
+            ${page.faq.map(([q, a]) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('\n            ')}
+          </div>
         </div>
       </section>
       <nav class="related" aria-labelledby="related-heading">
@@ -184,12 +202,15 @@ function help(page) {
       </nav>`;
   }
   if (page.kind === 'home') {
-    return `<section aria-labelledby="pdf-tools"><h2 id="pdf-tools">PDF tools</h2>
-        ${toolCards(TOOLS.filter((t) => t.group === 'PDF').map((t) => t.slug))}
-      </section>
-      <section aria-labelledby="image-tools"><h2 id="image-tools">Image tools</h2>
-        ${toolCards(TOOLS.filter((t) => t.group === 'Image').map((t) => t.slug))}
+    const floor = (group, id, label) => {
+      const slugs = TOOLS.filter((t) => t.group === group).map((t) => t.slug);
+      return `<section class="floor" aria-labelledby="${id}">
+        <div class="floor-head"><h2 id="${id}">${label}</h2><p class="floor-count">${slugs.length} tools</p></div>
+        ${toolCards(slugs, 3, 'showroom')}
       </section>`;
+    };
+    return `${floor('PDF', 'pdf-tools', 'PDF tools')}
+      ${floor('Image', 'image-tools', 'Image tools')}`;
   }
   if (page.kind === '404') {
     return `<nav class="related" aria-labelledby="all-tools-heading">
@@ -202,8 +223,12 @@ function help(page) {
 
 function footer(version) {
   return `<footer class="site-footer">
-      <p>Fileward runs entirely in your browser: no uploads, no analytics, no cookies.</p>
-      <p>Fileward <span id="app-version">v${esc(version)}</span> · <a href="${REPO_URL}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="${REPO_URL}/issues" target="_blank" rel="noopener">Issues</a> · <a href="${pagePath(PRIVACY.slug)}">How do I know?</a></p>
+      <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-name">Fileward</p>
+        <p>Fileward runs entirely in your browser: no uploads, no analytics, no cookies.</p>
+      </div>
+      <p class="footer-links">Fileward <span id="app-version">v${esc(version)}</span> · <a href="${REPO_URL}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="${REPO_URL}/issues" target="_blank" rel="noopener">Issues</a> · <a href="${pagePath(PRIVACY.slug)}">How do I know?</a></p>
       <p class="studio-credit">
         <img src="${B}silverlight-mark.svg" alt="" width="16" height="16" />
         <span>A Silverlight DevTech project</span>
@@ -214,6 +239,7 @@ function footer(version) {
         <span aria-hidden="true">·</span>
         <a href="${SITE.homepage}">More apps</a>
       </p>
+      </div>
     </footer>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>`;
 }

@@ -3,6 +3,7 @@ import { $, h, dropzone, progress, toast, readBytes, acceptPdf, moveItem, sortab
 import { renderResults } from '../common/results.js';
 import { pdfWorker, warmPdfWorker } from './pdf-worker.js';
 import { formatBytes } from '../lib/format.js';
+import { icon } from '../common/icons.js';
 
 warmPdfWorker();
 
@@ -22,8 +23,8 @@ function render() {
       h(
         'li',
         { class: 'file-item sortable-item', draggable: 'true', 'data-index': i },
-        h('span', { class: 'drag-handle', 'aria-hidden': 'true' }, '☰'),
-        h('span', { class: 'order' }, `${i + 1}.`),
+        h('span', { class: 'drag-handle', 'aria-hidden': 'true' }, icon('grip')),
+        h('span', { class: 'order' }, String(i + 1)),
         h('span', { class: 'file-name' }, it.file.name),
         h(
           'span',
@@ -33,9 +34,9 @@ function render() {
         h(
           'span',
           { class: 'item-buttons' },
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move ${it.file.name} up`, disabled: i === 0, onclick: () => move(i, i - 1) }, '↑'),
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move ${it.file.name} down`, disabled: i === items.length - 1, onclick: () => move(i, i + 1) }, '↓'),
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Remove ${it.file.name}`, onclick: () => remove(i) }, '×')
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move ${it.file.name} up`, disabled: i === 0, onclick: () => move(i, i - 1) }, icon('up')),
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move ${it.file.name} down`, disabled: i === items.length - 1, onclick: () => move(i, i + 1) }, icon('down')),
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Remove ${it.file.name}`, onclick: () => remove(i) }, icon('close'))
         )
       )
     )

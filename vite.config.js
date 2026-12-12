@@ -133,8 +133,8 @@ export default defineConfig({
         shortcuts: TOOLS.slice(0, 4).map((t) => ({ name: t.nav, url: `${BASE}${t.slug}/` }))
       },
       workbox: {
-        // App shell: every page, styles, small scripts and our own workers.
-        globPatterns: ['**/*.{html,js,css,svg,png,webmanifest}'],
+        // App shell: every page, styles, fonts, small scripts and our own workers.
+        globPatterns: ['**/*.{html,js,css,svg,png,webmanifest,woff2}'],
         // Heavy per-tool libraries are cached on first use instead (below),
         // so visiting Merge PDF never downloads the HEIC decoder.
         globIgnores: ['og/**', 'assets/vendor-pdfjs*', 'assets/worker-heic*', 'assets/worker-chunk-wasm-bundle*', 'pdfjs/**', '**/*.mjs'],

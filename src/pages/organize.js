@@ -4,6 +4,7 @@ import { renderResults } from '../common/results.js';
 import { pdfWorker, warmPdfWorker } from './pdf-worker.js';
 import { loadPdfjs, openPdf, closePdf, renderToCanvas } from '../common/pdfjs.js';
 import { formatBytes, splitExt, safeName } from '../lib/format.js';
+import { icon } from '../common/icons.js';
 
 warmPdfWorker();
 loadPdfjs().catch(() => {}); // cache pdf.js now so the tool works offline later
@@ -81,15 +82,15 @@ function render() {
         h(
           'div',
           { class: 'page-buttons' },
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move page ${n} earlier`, disabled: i === 0, onclick: () => move(i, i - 1) }, '←'),
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Rotate page ${n} left`, onclick: () => rotate(i, -90) }, '⟲'),
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Rotate page ${n} right`, onclick: () => rotate(i, 90) }, '⟳'),
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move page ${n} earlier`, disabled: i === 0, onclick: () => move(i, i - 1) }, icon('left')),
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Rotate page ${n} left`, onclick: () => rotate(i, -90) }, icon('rotate-left')),
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Rotate page ${n} right`, onclick: () => rotate(i, 90) }, icon('rotate-right')),
           h(
             'button',
             { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `${it.deleted ? 'Restore' : 'Delete'} page ${n}`, 'aria-pressed': String(it.deleted), onclick: () => toggleDelete(i) },
-            it.deleted ? '↺' : '✕'
+            icon(it.deleted ? 'restore' : 'trash')
           ),
-          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move page ${n} later`, disabled: i === items.length - 1, onclick: () => move(i, i + 1) }, '→')
+          h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': `Move page ${n} later`, disabled: i === items.length - 1, onclick: () => move(i, i + 1) }, icon('right'))
         )
       );
       if (!thumbs.has(it.index) || thumbs.get(it.index).width <= 1) observer.observe(card);

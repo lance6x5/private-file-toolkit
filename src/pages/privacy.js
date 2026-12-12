@@ -1,6 +1,6 @@
 import { APP_VERSION, networkReport } from '../common/boot.js';
 import { $, h, toast, saveBlob } from '../common/ui.js';
-import { loadPrefs, savePrefs, clearPrefs, exportPrefs, parseImport } from '../lib/prefs.js';
+import { loadPrefs, savePrefs, clearPrefs, clearRecent, exportPrefs, parseImport } from '../lib/prefs.js';
 
 /* ---------------- live network check ---------------- */
 function renderNet() {
@@ -68,6 +68,7 @@ $('#reset-btn').addEventListener('click', () => dialog.showModal());
 dialog.addEventListener('close', async () => {
   if (dialog.returnValue !== 'confirm') return;
   clearPrefs();
+  clearRecent();
   try {
     if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k);
     const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];

@@ -15,8 +15,8 @@ export const SITE = {
   origin: 'https://lance6x5.github.io',
   studio: 'Silverlight DevTech',
   homepage: 'https://lance6x5.github.io/',
-  themeLight: '#9f1d4f',
-  themeDark: '#1a1218'
+  themeLight: '#f1e8d8',
+  themeDark: '#12110f'
 };
 
 export const SITE_URL = `${SITE.origin}${SITE.base}`;

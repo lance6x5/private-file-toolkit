@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Changed
+- A new look: Fileward now feels like a mid-century Italian office showroom. Cream paper, signal red, ink black and a muted sky blue, used as big flat colour fields; Instrument Serif for headings and Instrument Sans for everything else (both self-hosted, nothing is fetched from a font service). Designed light and dark themes follow your system setting.
+- Every tool has its own abstract composition that acts out what it does: two half-discs close into one circle for Merge PDF, a block slides apart for Split PDF, a red sun is pressed flat for Compress image. The shapes move a little when you point at a tool.
+- The home page presents the tools like products on a showroom floor, in large tiles of varied width, followed by a "Why Fileward?" band.
+- Tool pages open with the tool's composition beside the title, and the drop zone is a large colour field that turns red when a file is dragged over it.
+- Help and FAQ sit side by side; each question now opens and closes, so answers are easier to scan.
+- Buttons in file lists, the page grid and on redaction boxes use drawn icons instead of text symbols, with 44 px touch targets throughout.
+- New logo mark and app icon in the new palette.
+
+### Added
+- **Fit under a size** in Compress image: pick 100 KB, 200 KB, 500 KB, 1 MB or 2 MB and Fileward finds the highest quality that fits, shrinking the image only if it must. Handy for upload forms with a size cap. Your choice is remembered with your other settings.
+- **Pick up where you left off**: the home page lists the tools you opened recently (only tool names are kept, never your files or file names). "Forget recent tools" clears the list, and Reset all data removes it too.
+- **Stop after this file** in the image tools: end a long batch early without losing the finished files; the rest stay in the list.
+
+### Fixed
+- An empty notification bubble no longer peeks out at the bottom of every page.
+- The Install app button now sits in the header bar instead of on a row of its own.
+- Hidden buttons (such as Clear before any file is added) no longer show up.
+
 ## [1.1.2] - 2026-12-02
 
 ### Security
@@ -47,7 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests (Vitest) for page ranges, limits, image geometry, settings, feedback URLs, site layout on every page, PDF operations, real redaction (text extraction and full-file scan of redacted output), metadata stripping and HEIC decoding; post-build checks in `scripts/check-dist.mjs`.
 - GitHub Pages deployment via GitHub Actions.
 
-[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/lance6x5/private-file-toolkit/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/lance6x5/private-file-toolkit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/lance6x5/private-file-toolkit/compare/v1.0.1...v1.1.0

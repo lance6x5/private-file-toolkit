@@ -6,6 +6,7 @@
 import { $, h, dropzone, progress, toast, saveBlob } from './ui.js';
 import { formatBytes, formatChange } from '../lib/format.js';
 import { renderResults } from './results.js';
+import { icon } from './icons.js';
 
 /**
  * @param {{
@@ -28,6 +29,16 @@ export function createBatchTool(cfg) {
   let queue = [];
   let urls = [];
   let busy = false;
+  let stopRequested = false;
+
+  // "Stop" finishes the file in progress, then leaves the rest in the list.
+  const stopBtn = h('button', { class: 'btn', type: 'button', hidden: true }, icon('stop'), 'Stop after this file');
+  stopBtn.addEventListener('click', () => {
+    stopRequested = true;
+    stopBtn.disabled = true;
+    stopBtn.lastChild.textContent = 'Stopping…';
+  });
+  runBtn.after(stopBtn);
 
   const revoke = () => {
     urls.forEach((u) => URL.revokeObjectURL(u));
@@ -59,13 +70,14 @@ export function createBatchTool(cfg) {
                 renderQueue();
               }
             },
-            '×'
+            icon('close')
           )
         )
       )
     );
     queueEl.hidden = !queue.length;
     runBtn.disabled = busy || !queue.length;
+    stopBtn.hidden = !busy || queue.length < 2;
     clearBtn.hidden = !queue.length && results.hidden;
     runBtn.textContent = queue.length > 1 ? `${cfg.runLabel} ${queue.length} files` : cfg.runLabel;
   }
@@ -92,12 +104,18 @@ export function createBatchTool(cfg) {
   runBtn.addEventListener('click', async () => {
     if (busy || !queue.length) return;
     busy = true;
+    stopRequested = false;
+    stopBtn.disabled = false;
+    stopBtn.lastChild.textContent = 'Stop after this file';
     renderQueue();
     revoke();
     const outputs = [];
     const failures = [];
     const files = queue.slice();
+    let done = 0;
     for (let i = 0; i < files.length; i++) {
+      if (stopRequested) break;
+      done = i + 1;
       const f = files[i];
       const label = `Processing ${i + 1} of ${files.length}: ${f.name}`;
       prog.set(i / files.length, label);
@@ -116,9 +134,11 @@ export function createBatchTool(cfg) {
       }
     }
     busy = false;
-    queue = [];
+    queue = files.slice(done);
     renderQueue();
-    prog.done(`Done: ${outputs.length} converted${failures.length ? `, ${failures.length} failed` : ''}.`);
+    prog.done(
+      `${queue.length ? 'Stopped' : 'Done'}: ${outputs.length} converted${failures.length ? `, ${failures.length} failed` : ''}${queue.length ? `, ${queue.length} still in the list` : ''}.`
+    );
     renderResults(results, outputs, { zipper: cfg.zipper, zipName: cfg.zipName });
     if (failures.length) {
       results.prepend(h('ul', { class: 'dz-errors', role: 'alert' }, failures.map((m) => h('li', {}, m))));

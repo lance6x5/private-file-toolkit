@@ -1,6 +1,7 @@
 /** Result lists: per-file downloads plus "Download all as ZIP". */
 import { h, saveBlob, toast } from './ui.js';
 import { formatBytes } from '../lib/format.js';
+import { icon } from './icons.js';
 
 /**
  * Render output files into a container.
@@ -23,7 +24,7 @@ export function renderResults(container, outputs, { zipName = 'fileward.zip', zi
         { class: 'result-item' },
         o.preview ? h('img', { class: 'result-thumb', src: o.preview, alt: '', loading: 'lazy' }) : null,
         h('div', { class: 'result-text' }, h('strong', { class: 'file-name' }, o.name), h('span', { class: 'muted' }, o.meta ?? formatBytes(o.blob.size))),
-        h('button', { class: 'btn btn-small', type: 'button', onclick: () => saveBlob(o.blob, o.name) }, 'Download', h('span', { class: 'visually-hidden' }, ` ${o.name}`))
+        h('button', { class: 'btn btn-small', type: 'button', onclick: () => saveBlob(o.blob, o.name) }, icon('download'), 'Download', h('span', { class: 'visually-hidden' }, ` ${o.name}`))
       )
     )
   );

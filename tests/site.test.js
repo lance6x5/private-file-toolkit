@@ -32,7 +32,7 @@ describe('shared layout on every page', () => {
       expect(page).toContain(`<span id="app-version">v${pkg.version}</span>`);
       expect(page).toContain('<meta name="author" content="Silverlight DevTech" />');
       expect(page).toContain('<meta name="copyright" content="© 2026 Silverlight DevTech" />');
-      expect(page).toContain('/private-file-toolkit/logo.svg');
+      expect(page).toContain('/private-file-toolkit/logo-mark.svg');
       expect(count(page, /<h1[\s>]/g)).toBe(1);
       expect(page).not.toMatch(/<script[^>]+src="https?:/);
       expect(page).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+href="https?:/);
@@ -73,6 +73,9 @@ describe('tool pages', () => {
       expect(data['@type']).toBe('FAQPage');
       expect(data.mainEntity).toHaveLength(t.faq.length);
       expect(page).toContain('Related tools');
+      // The tool's own showroom composition, plus FAQ as expandable questions.
+      expect(page).toMatch(/<div class="intro-art"><svg class="art /);
+      expect(count(page, /<details><summary><h3>/g)).toBe(t.faq.length);
       for (const r of t.related) expect(page).toContain(`href="/private-file-toolkit/${r}/"`);
       expect(page).toContain('aria-current="page"');
       expect(readFileSync(new URL(`../public/og/${t.slug}.png`, import.meta.url)).length).toBeGreaterThan(1000);

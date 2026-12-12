@@ -45,7 +45,7 @@
 
       <section class="card prose" aria-labelledby="stored">
         <h2 id="stored">What Fileward stores on your device</h2>
-        <p>Only your last-used settings (such as the compression quality) in this browser’s local storage, and an offline copy of the app in the browser cache. Your files are never stored.</p>
+        <p>Only your last-used settings (such as the compression quality) and the names of the tools you opened recently, which the home page lists so you can get back to them, in this browser’s local storage, plus an offline copy of the app in the browser cache. Your files and file names are never stored.</p>
         <div class="actions">
           <button id="export-btn" class="btn" type="button">Export settings (JSON)</button>
           <button id="import-btn" class="btn" type="button">Import settings</button>
@@ -57,7 +57,7 @@
       <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
         <form method="dialog">
           <h2 id="confirm-title">Reset all data?</h2>
-          <p id="confirm-desc">This deletes your saved settings and Fileward’s offline copy from this browser. Your own files are not affected.</p>
+          <p id="confirm-desc">This deletes your saved settings, your recent tools and Fileward’s offline copy from this browser. Your own files are not affected.</p>
           <div class="actions">
             <button value="cancel" class="btn" autofocus>Cancel</button>
             <button value="confirm" class="btn btn-danger">Delete Fileward data</button>

@@ -21,9 +21,21 @@
         </div>
         <div class="settings">
           <div class="field">
+            <label for="target">Fit under a size</label>
+            <select id="target" aria-describedby="target-hint">
+              <option value="0">No size limit</option>
+              <option value="102400">Under 100 KB</option>
+              <option value="204800">Under 200 KB</option>
+              <option value="512000">Under 500 KB</option>
+              <option value="1048576">Under 1 MB</option>
+              <option value="2097152">Under 2 MB</option>
+            </select>
+            <p id="target-hint" class="field-hint">For upload forms with a size cap. Fileward finds the highest quality that fits, and shrinks the image only if it has to.</p>
+          </div>
+          <div class="field">
             <label for="quality">Quality <output id="quality-out" for="quality">75%</output></label>
-            <input id="quality" type="range" min="10" max="100" step="1" value="75" />
-            
+            <input id="quality" type="range" min="10" max="100" step="1" value="75" aria-describedby="quality-hint" />
+            <p id="quality-hint" class="field-hint" hidden>Chosen automatically to fit the size limit.</p>
           </div>
           <div class="field">
             <label for="max-dim">Maximum width or height</label>

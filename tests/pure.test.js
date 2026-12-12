@@ -3,7 +3,8 @@ import { parsePageRanges, chunkPages, groupLabel } from '../src/lib/page-range.j
 import { formatBytes, formatChange, safeName, renameExt, uniqueNames, splitExt } from '../src/lib/format.js';
 import { getLimits, checkFiles, isIOS, describeLimits } from '../src/lib/limits.js';
 import { targetSize, downscaleSteps, qualityFromPercent, formatOf, isHeic } from '../src/lib/image-size.js';
-import { sanitizePrefs, loadPrefs, savePrefs, exportPrefs, parseImport, clearPrefs, DEFAULT_PREFS } from '../src/lib/prefs.js';
+import { sanitizePrefs, loadPrefs, savePrefs, exportPrefs, parseImport, clearPrefs, DEFAULT_PREFS, loadRecent, noteRecent, clearRecent, RECENT_KEY } from '../src/lib/prefs.js';
+import { fitToSize, targetLabel, SIZE_TARGETS } from '../src/lib/fit-size.js';
 import { boxFromPoints, isUsableBox, toPixelRect, matchBoxes, termsStillPresent } from '../src/lib/redact-geom.js';
 import { buildIssueUrl, trimEnvironment, REPO_URL } from '../src/common/feedback.js';
 
@@ -191,5 +192,78 @@ describe('feedback URLs', () => {
   it('trims long user agents and rejects unknown kinds', () => {
     expect(trimEnvironment('x'.repeat(500)).length).toBe(160);
     expect(() => buildIssueUrl('nope')).toThrow();
+  });
+});
+
+describe('fit under a size (compress)', () => {
+  // Fake encoder: size grows with quality and with the square of the scale.
+  const fake = (bytesAt) => {
+    const calls = [];
+    const fn = async (q, scale) => {
+      calls.push([q, scale]);
+      return { blob: { size: Math.round(bytesAt(q) * scale * scale) } };
+    };
+    return { fn, calls };
+  };
+  it('returns the top quality at full size when it already fits', async () => {
+    const { fn } = fake((q) => 50_000 * q);
+    const r = await fitToSize(fn, 200_000);
+    expect(r).toMatchObject({ fits: true, quality: 0.92, scale: 1 });
+  });
+  it('finds the highest quality under the limit without resizing', async () => {
+    const { fn } = fake((q) => 400_000 * q);
+    const r = await fitToSize(fn, 200_000);
+    expect(r.fits).toBe(true);
+    expect(r.scale).toBe(1);
+    expect(r.result.blob.size).toBeLessThanOrEqual(200_000);
+    expect(r.quality).toBeGreaterThan(0.4);
+    expect(r.quality).toBeLessThanOrEqual(0.5);
+    expect(r.tries).toBeLessThanOrEqual(8);
+  });
+  it('shrinks the image when even the lowest quality is too big', async () => {
+    const { fn } = fake((q) => 2_000_000 * q);
+    const r = await fitToSize(fn, 200_000);
+    expect(r.fits).toBe(true);
+    expect(r.scale).toBeLessThan(1);
+    expect(r.result.blob.size).toBeLessThanOrEqual(200_000);
+  });
+  it('reports the smallest version when nothing fits, and handles PNG (fixed quality)', async () => {
+    const { fn } = fake(() => 90_000_000);
+    const r = await fitToSize(fn, 100_000, { minQ: 1, maxQ: 1 });
+    expect(r.fits).toBe(false);
+    expect(r.scale).toBe(0.25);
+    await expect(fitToSize(fn, 0)).rejects.toThrow(/size/);
+  });
+  it('labels targets and keeps them in step with the saved setting', () => {
+    expect(targetLabel(204800)).toBe('200 KB');
+    expect(targetLabel(1048576)).toBe('1 MB');
+    expect(targetLabel(0)).toBe('No size limit');
+    for (const t of SIZE_TARGETS) expect(sanitizePrefs({ compressTarget: t }).compressTarget).toBe(t);
+    expect(sanitizePrefs({ compressTarget: 12345 }).compressTarget).toBe(0);
+  });
+});
+
+describe('recently used tools', () => {
+  const mem = () => {
+    const m = new Map();
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  };
+  it('keeps the newest four tools, without duplicates', () => {
+    const s = mem();
+    expect(loadRecent(s)).toEqual([]);
+    for (const t of ['merge-pdf', 'split-pdf', 'merge-pdf', 'redact-pdf', 'heic-to-jpg', 'compress-image']) noteRecent(t, s);
+    expect(loadRecent(s)).toEqual(['compress-image', 'heic-to-jpg', 'redact-pdf', 'merge-pdf']);
+    expect(loadRecent(s, ['merge-pdf', 'redact-pdf'])).toEqual(['redact-pdf', 'merge-pdf']);
+    clearRecent(s);
+    expect(loadRecent(s)).toEqual([]);
+  });
+  it('ignores damaged data and is separate from the settings export', () => {
+    const s = mem();
+    s.setItem(RECENT_KEY, '{oops');
+    expect(loadRecent(s)).toEqual([]);
+    s.setItem(RECENT_KEY, JSON.stringify(['ok-tool', 42, '<b>', 'ok-tool']));
+    expect(loadRecent(s)).toEqual(['ok-tool']);
+    noteRecent('merge-pdf', s);
+    expect(JSON.parse(exportPrefs(loadPrefs(s), '1.2.0')).prefs).not.toHaveProperty('recent');
   });
 });
