@@ -476,6 +476,9 @@ main:focus {
 .prose {
   max-width: 80ch;
 }
+.card.prose {
+  max-width: none;
+}
 .prose p,
 .prose li {
   max-width: 70ch;
@@ -764,9 +767,10 @@ output {
   font-family: var(--serif);
   font-size: 1.75rem;
   line-height: 1.1;
-  max-width: 22ch;
+  max-width: 26ch;
 }
 .dz-link {
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
@@ -1044,11 +1048,27 @@ output {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+/* Move earlier / later on the first row, rotate and delete below. */
 .page-buttons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-areas: 'prev . next' 'rl rr del';
   justify-content: center;
-  gap: 0;
+}
+.page-buttons > :nth-child(1) {
+  grid-area: prev;
+}
+.page-buttons > :nth-child(2) {
+  grid-area: rl;
+}
+.page-buttons > :nth-child(3) {
+  grid-area: rr;
+}
+.page-buttons > :nth-child(4) {
+  grid-area: del;
+}
+.page-buttons > :nth-child(5) {
+  grid-area: next;
 }
 
 /* ---------------- redaction ---------------- */
@@ -1905,4 +1925,25 @@ a:focus-visible .art .mv-away {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Once files are in, the drop zone steps back to a slim bar so the work comes first. */
+.dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden]))) .dz-label {
+  padding: 16px 24px 18px;
+}
+.dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden]))) :is(.dz-icon, .dz-sub, .dz-limits) {
+  display: none;
+}
+.dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden]))) .dz-title {
+  font-size: 1.375rem;
+  max-width: none;
+}
+.dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden])))::before {
+  display: none;
+}
+.dropzone:is(:has(~ #editor:not([hidden])), :has(~ .file-list:not([hidden])), :has(~ .photo-list:not([hidden])))::after {
+  width: 96px;
+  height: 96px;
+  right: -24px;
+  bottom: -56px;
 }
